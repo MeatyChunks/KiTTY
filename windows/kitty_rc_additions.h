@@ -796,6 +796,18 @@
 /* the icon picker of Window > Title & Icon (hknet/KiTTY#62, kitty_iconpick.c) */
 #ifndef IDD_ICONPICK
 #define IDD_ICONPICK 177
+#define IDD_PF_MANAGER 178
+#define IDC_PF_LIST 4400
+#define IDC_PF_SOURCE 4401
+#define IDC_PF_DEST 4402
+#define IDC_PF_TYPE 4403
+#define IDC_PF_ADD 4404
+#define IDC_PF_EDIT 4405
+#define IDC_PF_PAUSE 4406
+#define IDC_PF_REMOVE 4407
+#define IDC_PF_RESET 4408
+#define IDC_PF_MESSAGE 4409
+#define IDC_PF_REFRESH 4410
 #endif
 #ifndef IDC_IP_LIST
 #define IDC_IP_LIST 1480

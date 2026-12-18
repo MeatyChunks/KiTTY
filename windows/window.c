@@ -91,6 +91,7 @@
 #include "../kitty/kitty_osc52.h"
 #include "../kitty/kitty_workplace.h"
 #include "../kitty/kitty_config.h"
+#include "../kitty/kitty_portfwd.h"
 #endif
 /*
  * ONE state, two editors. The arming lives in the session's own conf
@@ -4557,6 +4558,8 @@ static void wgs_cleanup(WinGuiSeat *wgs)
     if (wgs->painter)
         kitty_painter_free(wgs->painter);
     wgs_unlink(wgs);
+    if (wgs->portfwd_paused)
+        conf_free(wgs->portfwd_paused);
     sfree(wgs);
 }
 
@@ -5175,6 +5178,22 @@ static HWND kitty_reconf_box(void)
 /* the window was asked to close while that box was open: it closes once the
  * box is gone (IDM_RECONF) */
 static bool kitty_close_after_reconf = false;
+
+/* Reuse the normal SSH reconfiguration path, without touching unrelated UI
+ * settings or the saved session. Only the candidate's forwarding map differs. */
+static bool kitty_apply_portfwd(void *ctx, Conf *candidate)
+{
+    WinGuiSeat *wgs = ctx;
+    if (!wgs->backend || !backend_connected(wgs->backend) ||
+        kitty_close_after_reconf)
+        return false;
+    conf_copy_into(wgs->conf, candidate);
+    Conf *identconf = kitty_winident_conf(wgs, wgs->conf);
+    backend_reconfig(wgs->backend, identconf ? identconf : wgs->conf);
+    if (identconf)
+        conf_free(identconf);
+    return true;
+}
 #endif
 
 /* KiTTY hyperlink underline: repaint only the rows whose link membership
@@ -8836,7 +8855,23 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
             }
             /* fall through */
           case IDM_PORTFWD_STATUS:
-            kitty_showportfwd(wgs->term_hwnd, wgs->conf);
+            if (wgs->reconfiguring)
+                break;
+            if (conf_get_int(wgs->conf, CONF_protocol) != PROT_SSH ||
+                !wgs->backend || !backend_connected(wgs->backend)) {
+                kitty_showportfwd(wgs->term_hwnd, wgs->conf);
+                break;
+            }
+            if (!wgs->portfwd_paused)
+                wgs->portfwd_paused = conf_new();
+            wgs->reconfiguring = true;
+            ShowPortfwdManager(hwnd, wgs->conf, wgs->portfwd_paused,
+                               kitty_apply_portfwd, wgs);
+            wgs->reconfiguring = false;
+            if (kitty_close_after_reconf) {
+                kitty_close_after_reconf = false;
+                PostMessage(hwnd, WM_CLOSE, 0, 0);
+            }
             break;
           case IDM_SHORTCUTSTOGGLE:
             kitty_shortcuts_toggle(wgs->term_hwnd);

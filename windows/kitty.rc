@@ -494,3 +494,30 @@ END
 #ifndef NO_MANIFESTS
 1 RT_MANIFEST "putty.mft"
 #endif /* NO_MANIFESTS */
+
+/* Live forwarding manager; the normal configuration editor remains separate. */
+IDD_PF_MANAGER DIALOGEX 0, 0, 350, 248
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CLASS "PuTTYConfigBox"
+CAPTION "Port forwarding"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT "Current session tunnels", -1, 8, 8, 220, 12
+    PUSHBUTTON "&Refresh", IDC_PF_REFRESH, 286, 6, 56, 14
+    CONTROL "", IDC_PF_LIST, "SysListView32", LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 8, 25, 334, 99
+    PUSHBUTTON "&Edit", IDC_PF_EDIT, 8, 130, 54, 16
+    PUSHBUTTON "&Pause", IDC_PF_PAUSE, 66, 130, 76, 16
+    PUSHBUTTON "Re&move", IDC_PF_REMOVE, 146, 130, 62, 16
+    GROUPBOX "Add or edit forwarding", -1, 8, 151, 334, 58
+    LTEXT "Type", -1, 15, 163, 58, 10
+    LTEXT "Source port / bind", -1, 80, 163, 85, 10
+    LTEXT "Destination host:port", -1, 170, 163, 162, 10
+    COMBOBOX IDC_PF_TYPE, 15, 175, 60, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    EDITTEXT IDC_PF_SOURCE, 80, 175, 82, 14, ES_AUTOHSCROLL
+    EDITTEXT IDC_PF_DEST, 170, 175, 164, 14, ES_AUTOHSCROLL
+    DEFPUSHBUTTON "&Add", IDC_PF_ADD, 223, 191, 55, 14
+    PUSHBUTTON "&Clear", IDC_PF_RESET, 282, 191, 52, 14
+    LTEXT "", IDC_PF_MESSAGE, 8, 213, 334, 12
+    LTEXT "Live changes only; saved sessions are unchanged.", -1, 8, 233, 255, 10
+    PUSHBUTTON "Close", IDCANCEL, 286, 229, 56, 16
+END

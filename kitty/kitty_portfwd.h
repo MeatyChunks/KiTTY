@@ -10,5 +10,7 @@
 
 int GetPortFwdState( const int port, const DWORD pid ) ;
 int ShowPortfwd( HWND hwnd, Conf * conf ) ;
+void ShowPortfwdManager(HWND owner, Conf *conf, Conf *paused,
+                        bool (*apply)(void *, Conf *), void *ctx);
 
 #endif /* KITTY_PORTFWD_H */

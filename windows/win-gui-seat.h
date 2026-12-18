@@ -112,6 +112,7 @@ struct WinGuiSeat {
                               * a FATAL error; close_session shows a warning-glyph
                               * titlebar marker. Reset per connection in start_backend. */
     bool reconfiguring;
+    Conf *portfwd_paused; /* only the paused forwarding map, never saved */
     int font_yshift;         /* KiTTY line spacing: pixels to push the GLYPH down
                               * inside its cell, so extra height is shared above
                               * and below the text instead of hanging under it.
