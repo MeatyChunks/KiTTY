@@ -1316,6 +1316,13 @@ void portfwd_handler(dlgcontrol *ctrl, dlgparam *dlg,
             }
             if (*type != 'D') {
                 val = dlg_editbox_get(pfd->destbox, dlg);
+                /* KiTTY: plain numeric local-port shorthand. */
+                if (*type == 'L' && !*val &&
+                    strspn(src, "0123456789") == strlen(src) &&
+                    strlen(src) <= 5 && atoi(src) > 0 && atoi(src) <= 65535) {
+                    sfree(val);
+                    val = dupprintf("localhost:%s", src);
+                }
                 if (!*val || !host_strchr(val, ':')) {
                     dlg_error_msg(dlg,
                                   KT_CFG_PORTFWD_NEED_DEST);

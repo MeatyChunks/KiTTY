@@ -22,3 +22,4 @@ IDM_TEST_REPAIR10 | hknet/KiTTY#88 test builds only (KITTY_TEST_D2D_REPAIR): no 
 # actions without a menu item
 IDM_NEWSESS | New Session: its menu line is hidden on purpose (window.c). The handler stays for the opennew key.
 IDM_REKEY | Repeat key exchange: the menu offers it in Special Command, under an id set at run time.
+IDM_PORTFWD_STATUS | Read-only forwarding status: the existing shortcut opens the editor instead.

@@ -4167,6 +4167,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
             /* ---- "Tools" submenu: transfer & integration ---- */
             toolmenu = CreatePopupMenu();
             AppendMenu(toolmenu, MF_ENABLED, IDM_SHOWPORTFWD, KT_SYSMENU_PORT_FORWARDINGS);
+            AppendMenu(toolmenu, MF_ENABLED, IDM_PORTFWD_STATUS, KT_SYSMENU_PORTFWD_STATUS);
             AppendMenu(toolmenu, MF_SEPARATOR, 0, 0);
             /* Enabled or greyed in WM_INITMENUPOPUP: whether the tool behind
              * each entry exists can change while the window is open. The
@@ -7818,7 +7819,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
                 count = GetMenuItemCount(mp);
                 for (i = 0; i < count; i++) {
                     if (GetMenuItemID(mp, i) == IDM_SHOWPORTFWD) {
-                        at = i + 2;         /* past the separator under it */
+                        at = i + 3;         /* past forwarding status and separator */
                         break;
                     }
                 }
@@ -8823,6 +8824,18 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT message,
                                   LOWORD(lParam), HIWORD(lParam));
             break;
           case IDM_SHOWPORTFWD:
+            if (conf_get_int(wgs->conf, CONF_protocol) == PROT_SSH &&
+                wgs->backend && !wgs->reconfiguring) {
+                const char *wanted = kitty_cfgbox_wanted_panel();
+                char *previous = wanted ? dupstr(wanted) : NULL;
+                kitty_cfgbox_open_on_panel("Connection/SSH/Tunnels");
+                SendMessage(hwnd, WM_COMMAND, IDM_RECONF, 0);
+                kitty_cfgbox_open_on_panel(previous);
+                sfree(previous);
+                break;
+            }
+            /* fall through */
+          case IDM_PORTFWD_STATUS:
             kitty_showportfwd(wgs->term_hwnd, wgs->conf);
             break;
           case IDM_SHORTCUTSTOGGLE:

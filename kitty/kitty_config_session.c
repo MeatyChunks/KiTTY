@@ -8901,7 +8901,7 @@ void scb_panel_ssh(struct controlbox *b, bool midsession, int protocol, int prot
         pfd->listbox = ctrl_listbox(s, NULL, NO_SHORTCUT,
                                     HELPCTX(ssh_tunnels_portfwd),
                                     portfwd_handler, P(pfd));
-        pfd->listbox->listbox.height = 3;
+        pfd->listbox->listbox.height = 5;
         pfd->listbox->listbox.ncols = 2;
         pfd->listbox->listbox.percentages = snewn(2, int);
         pfd->listbox->listbox.percentages[0] = 20;
@@ -8939,6 +8939,7 @@ void scb_panel_ssh(struct controlbox *b, bool midsession, int protocol, int prot
 #endif
         ctrl_tabdelay(s, pfd->addbutton);
         ctrl_columns(s, 1, 100);
+        ctrl_text(s, KT_TUNNELS_QUICK_LOCAL, HELPCTX(ssh_tunnels_portfwd));
 
         if (!midsession) {
             /*
